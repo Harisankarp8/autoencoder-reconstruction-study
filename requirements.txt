@@ -1,0 +1,7 @@
+jupyter
+kagglehub
+matplotlib
+numpy
+torch
+torchvision
+tqdm
