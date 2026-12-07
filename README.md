@@ -75,7 +75,11 @@ Open the architecture comparison notebook first. Its final demo trains the hiera
 
 ## Dataset and inputs
 
-The comparison notebook falls back to torchvision MNIST under `data/mnist`, with the official train and test splits. Its alternative ImageFolder path is `data/dagm`. Place an authorized copy of the referenced DAGM 2007 images there for the exploratory notebook. [torchvision MNIST](https://pytorch.org/vision/stable/generated/torchvision.datasets.MNIST.html) · [Referenced DAGM dataset](https://www.kaggle.com/datasets/bassam165/dagm-2007-industrial-defect-detection-dataset)
+The comparison notebook falls back to torchvision MNIST under `data/mnist`, with the official train and test splits. The exploratory notebook uses an ImageFolder under `data/dagm`. [torchvision MNIST](https://pytorch.org/vision/stable/generated/torchvision.datasets.MNIST.html)
+
+**Original DAGM benchmark.** Matthias Wieler and Tobias Hahn created the synthetic image data at Robert Bosch Corporate Research for the DAGM 2007 optical-inspection competition. The Heidelberg Collaboratory for Image Processing publishes the benchmark and requests the dataset citation by Wieler, Hahn, and Fred A. Hamprecht (2007), *Weakly supervised learning for industrial optical inspection*. Its page lists Creative Commons Attribution 4.0 International for the original benchmark. This repository includes no dataset files or checkpoints. [Original dataset, citation, terms, and download form](https://hci.iwr.uni-heidelberg.de/content/weakly-supervised-learning-industrial-optical-inspection/)
+
+**Independent acquisition.** Request an authorized download from the original dataset page, review its terms, and prepare a local ImageFolder layout under `data/dagm`. Organize input images in the intended class subdirectories and keep annotation masks separate from model inputs. The optional KaggleHub cell in the historical notebook points to a third-party mirror. The mirror's packaging, equivalence to the original, and redistribution terms remain unverified. The original-source download can be prepared locally without running the mirror acquisition cell. [Kaggle mirror referenced by the notebook](https://www.kaggle.com/datasets/bassam165/dagm-2007-industrial-defect-detection-dataset)
 
 ## Historical results
 
@@ -99,4 +103,4 @@ The historical output has yet to be independently reproduced.
 
 ## Acknowledgements and attribution
 
-MNIST is accessed through torchvision. DAGM data is attributed to the original dataset and the Kaggle distribution cited in the dataset section.
+MNIST is accessed through torchvision. DAGM attribution and the distinction between the original benchmark and the third-party mirror are documented above.
