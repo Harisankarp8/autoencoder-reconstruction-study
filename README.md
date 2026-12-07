@@ -1,35 +1,102 @@
 # Autoencoder Reconstruction Study
 
-PyTorch experiments in image reconstruction with convolutional, memory-augmented, and hierarchical autoencoders.
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat) ![torchvision](https://img.shields.io/badge/torchvision-8A3B12?style=flat) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat)
 
-**GitHub topics:** `pytorch`, `autoencoder`, `image-reconstruction`, `computer-vision`, `mnist`
+A PyTorch study of convolutional, memory-augmented, and hierarchical autoencoders for grayscale image reconstruction, with exploratory industrial-image experiments.
+
+[Workflow](#architecture-and-workflow) · [Run locally](#installation) · [Historical results](#historical-results)
+
+## Problem
+
+A compact image representation should retain enough structure for faithful reconstruction. The study explores how learned memory and multiscale skip connections change the reconstruction design.
+
+## Objectives
+
+- Document three distinct encoder–decoder designs.
+- Use reconstruction samples and per-image errors to inspect model behavior.
+- Identify what an independent anomaly evaluation would require.
+
+## Key features
+
+- Convolutional baseline with a strided encoder and transposed-convolution decoder.
+- Memory-augmented model that retrieves learned vectors with softmax weights.
+- Hierarchical model with multiscale features, channel gating, and skip connections.
+
+## Technology stack
+
+PyTorch and torchvision for models and image pipelines, NumPy and Matplotlib for analysis, and KaggleHub for the optional DAGM acquisition cell.
 
 ## Methodology
 
-- `AE_MemAE_with_Hierarchical_Extension.ipynb` defines a strided convolutional encoder with transposed-convolution decoding and a MemAE that retrieves learned memory vectors with softmax weights. Its demo trains the hierarchical model using Adam and mean squared reconstruction error, then plots originals and reconstructions. The hierarchical encoder uses multiscale features, channel gating and skip connections. The notebook defines the baseline and MemAE without running a complete side-by-side benchmark.
-- `HAE&MemAE.ipynb` retains exploratory DAGM experiments, including a reconstruction-error histogram and filter-width, loss and regularization sweeps. Training explores MSE, L1 and an SSIM-style loss. The thresholds use per-image reconstruction MSE.
+The comparison notebook resizes grayscale images to 128 × 128, defines all three models, and trains the hierarchical demo with Adam and mean squared error before plotting original and reconstructed images. The exploratory notebook inspects per-image MSE and tries different filter widths, MSE, L1, an SSIM-style loss, and regularization.
+
+## Architecture and workflow
+
+```mermaid
+flowchart TD
+    A["Grayscale images resized to 128 by 128"] --> B["Convolutional baseline"]
+    A --> C["Memory-augmented encoder and learned dictionary"]
+    A --> D["Hierarchical encoder with gated skip connections"]
+    B --> E["Reconstructed image"]
+    C --> E
+    D --> E
+    D --> F["Adam and MSE in the hierarchical demo"]
+    E --> G["Visual reconstruction comparison"]
+    E --> H["Per-image MSE in the exploratory notebook"]
+```
+
+## Repository structure
+
+| File | Purpose |
+|---|---|
+| [`AE_MemAE_with_Hierarchical_Extension.ipynb`](AE_MemAE_with_Hierarchical_Extension.ipynb) | Architecture definitions and hierarchical reconstruction demo. |
+| [`HAE&MemAE.ipynb`](HAE%26MemAE.ipynb) | Exploratory DAGM loss, filter-width, and regularization experiments. |
+| [`requirements.txt`](requirements.txt) | Direct Python dependencies and Jupyter tooling. |
+| [`.gitignore`](.gitignore) | Excludes local data, credentials, and generated artifacts. |
 
 ## Installation
 
-From the repository root in PowerShell, use a Python environment that supports the listed packages.
+From the repository root in PowerShell, create a virtual environment and install the [listed dependencies](requirements.txt).
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Versions are unpinned. Runtime and version compatibility have yet to be tested.
+Dependency versions are unpinned. Runtime compatibility has yet to be verified.
 
-## Data and execution
+## Usage
 
-Run `.\.venv\Scripts\python.exe -m jupyter notebook` and open the comparison notebook first. It uses grayscale 128 × 128 inputs and falls back to the official train and test splits of MNIST via torchvision. The loader can download MNIST to `data/mnist` when run. To use an authorized local ImageFolder dataset, place it in `data/dagm`. [torchvision MNIST documentation](https://pytorch.org/vision/stable/generated/torchvision.datasets.MNIST.html)
+```powershell
+.\.venv\Scripts\python.exe -m jupyter notebook
+```
 
-The exploratory notebook references the DAGM 2007 dataset via KaggleHub. Its optional download cell requires configured Kaggle access where applicable. The ImageFolder cells read `data/dagm`, so place the authorized dataset there before running them. The original notebook had Kaggle and hosted-environment absolute paths. [Referenced DAGM dataset](https://www.kaggle.com/datasets/bassam165/dagm-2007-industrial-defect-detection-dataset)
+Open the architecture comparison notebook first. Its final demo trains the hierarchical model and displays paired images. The exploratory notebook optionally uses KaggleHub, but its ImageFolder cells still expect the local directory described below.
 
-## Historical results and limitations
+## Dataset and inputs
 
-The comparison notebook contains no saved comparative scores. The exploratory notebook prints 95.00% for multiple configurations. Its evaluator labels the highest roughly five percent of its evaluation errors as anomalies using a percentile computed on that same set. Training and evaluation loaders also point to the same ImageFolder root, and folder-class indices are compared directly with binary predictions. The historical values provide no validated defect-detection result. There was no rerun.
+The comparison notebook falls back to torchvision MNIST under `data/mnist`, with the official train and test splits. Its alternative ImageFolder path is `data/dagm`. Place an authorized copy of the referenced DAGM 2007 images there for the exploratory notebook. [torchvision MNIST](https://pytorch.org/vision/stable/generated/torchvision.datasets.MNIST.html) · [Referenced DAGM dataset](https://www.kaggle.com/datasets/bassam165/dagm-2007-industrial-defect-detection-dataset)
 
-## Follow-up work
+## Historical results
 
-Use separate normal training, calibration and labeled test sets, verify the class-to-anomaly mapping, and run each architecture under a common reconstruction protocol. Report defect metrics only after independent evaluation.
+| Experiment | Historical saved output | Interpretation |
+|---|---|---|
+| Architecture comparison | No saved comparative scores | The demo trains and visualizes the hierarchical model. |
+| Exploratory DAGM configurations | 95.00% printed for multiple configurations | This is the exploratory evaluator’s output under the protocol described below. |
+
+The historical output has yet to be independently reproduced.
+
+## Known limitations
+
+- The exploratory notebook uses the same ImageFolder root for training and evaluation.
+- The anomaly threshold is the 95th percentile of errors from the evaluation set itself. Folder class indices are compared directly to binary predictions.
+- The saved results do not validate defect detection.
+
+## Future improvements
+
+- Use separate normal training, threshold-calibration, and labeled test sets. Verify the class-to-anomaly mapping.
+- Run all three architectures under the same reconstruction protocol and report independent anomaly metrics.
+
+## Acknowledgements and attribution
+
+MNIST is accessed through torchvision. DAGM data is attributed to the original dataset and the Kaggle distribution cited in the dataset section.
